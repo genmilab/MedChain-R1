@@ -170,10 +170,6 @@ MedChain-R1/
 └── docs/                   # project page
 ```
 
-## Limitations
-
-Research code and models, not validated for diagnosis or clinical use. The training rationales were written with the annotated box in view, so the generated reasoning explains a predicted region and should not be read as a faithful record of the model's internal computation. Evaluation is limited to MedSG-Bench.
-
 ## Citation
 
 If you find this work useful, please cite:
