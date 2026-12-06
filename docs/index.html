@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedChain-R1: Think Before You Locate</title>
+<meta name="description" content="MedChain-R1: clinical chain-of-thought supervision for sequential medical image grounding. Paper, code, models and data.">
+<meta property="og:title" content="MedChain-R1: Think Before You Locate">
+<meta property="og:description" content="Clinical chain-of-thought supervision for sequential medical image grounding.">
+<meta property="og:image" content="https://genmilab.github.io/MedChain-R1/static/overview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14171f; --ink-2:#3b4252; --muted:#6b7280; --line:#e5e7eb; --bg:#ffffff; --soft:#f6f7f9;
+    --accent:#0f766e; --accent-soft:#e6f4f2; --accent-ink:#0b5a54; --code:#0f172a;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;font-size:16.5px;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:980px;margin:0 auto;padding:0 24px}
+  .narrow{max-width:820px}
+
+  /* Hero */
+  header.hero{padding:72px 0 28px;text-align:center}
+  .eyebrow{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent-soft);padding:5px 12px;border-radius:999px;margin-bottom:22px}
+  h1{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(30px,4.6vw,48px);line-height:1.15;margin:0 0 10px;letter-spacing:-.01em}
+  h1 .name{color:var(--accent)}
+  .subtitle{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(18px,2.4vw,24px);color:var(--ink-2);margin:0 auto 28px;max-width:760px;line-height:1.35}
+  .authors{font-size:17px;max-width:820px;margin:0 auto 10px}
+  .authors span{white-space:nowrap;margin:0 9px;display:inline-block}
+  .authors sup,.affils sup{font-size:11px;color:var(--muted);margin-left:1px}
+  .affils{font-size:14.5px;color:var(--muted);max-width:820px;margin:0 auto 6px}
+  .affils span{margin:0 10px;white-space:nowrap;display:inline-block}
+  .note{font-size:13.5px;color:var(--muted);margin-bottom:28px}
+  .links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:var(--ink);color:#fff;font-weight:500;font-size:15px;transition:transform .15s ease,background .15s ease}
+  .btn:hover{text-decoration:none;background:#2a2f3a;transform:translateY(-1px)}
+  .btn svg{width:17px;height:17px;fill:currentColor}
+
+  /* Teaser */
+  .teaser{margin:40px auto 8px}
+  figure{margin:0}
+  .teaser img,.fig img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line);background:var(--soft)}
+  figcaption{font-size:14.5px;color:var(--muted);margin-top:12px;line-height:1.55}
+  figcaption b{color:var(--ink-2)}
+
+  /* Sections */
+  section{padding:56px 0 8px}
+  h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:30px;margin:0 0 18px;text-align:center;letter-spacing:-.01em}
+  h3{font-size:18px;margin:28px 0 10px}
+  p{margin:0 0 14px;color:var(--ink-2)}
+  .tldr{background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:18px 22px;margin:8px 0 6px}
+  .tldr p{margin:0}
+  .tldr b{color:var(--ink)}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:.88em}
+  p code{background:var(--soft);border:1px solid var(--line);padding:1px 6px;border-radius:5px;color:var(--ink)}
+
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0 6px}
+  .stat{border:1px solid var(--line);border-radius:12px;padding:18px 16px;text-align:center;background:#fff}
+  .stat .v{font-size:28px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+  .stat .k{font-size:13.5px;color:var(--muted);margin-top:2px}
+
+  /* Pipeline */
+  .pipe{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:stretch;gap:10px;margin:26px 0 10px}
+  .node{border:1px solid var(--line);border-radius:12px;padding:16px 14px;background:#fff;font-size:14.5px;color:var(--ink-2)}
+  .node .t{font-weight:600;color:var(--ink);font-size:15px;margin-bottom:4px}
+  .node .step{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);margin-bottom:6px}
+  .node.hl{background:var(--accent-soft);border-color:#b7dfda}
+  .arrow{display:flex;align-items:center;color:#9ca3af;font-size:20px}
+  .io{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:22px}
+  .io>div{min-width:0}
+  .wide{max-width:1180px}
+  .io pre{margin:0}
+
+  /* Findings */
+  .findings{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
+  .card{border:1px solid var(--line);border-radius:12px;padding:20px 18px;background:#fff}
+  .card .n{font-size:13px;font-weight:600;color:var(--accent-ink);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+  .card h4{margin:0 0 8px;font-size:16.5px;line-height:1.35}
+  .card p{font-size:15px;margin:0}
+
+  /* Tables */
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:14px 0 8px}
+  table{border-collapse:collapse;width:100%;font-size:12.8px;font-variant-numeric:tabular-nums}
+  th,td{padding:9px 6px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--line)}
+  th{background:var(--soft);font-weight:600;color:var(--ink);font-size:12.5px;letter-spacing:.02em}
+  td.model,th.model{text-align:left}
+  tr:last-child td{border-bottom:none}
+  tr.ours{background:#f3faf9}
+  tr.ours td.model{font-weight:600}
+  tr.first-ours td{border-top:2px solid #b7dfda}
+  .mc{color:var(--accent-ink)}
+  td b{color:var(--ink);font-weight:700}
+  td .sep{color:#c0c4cc;margin:0 2px}
+  td.avg{background:rgba(15,118,110,.04)}
+  .tbl-note{font-size:13.5px;color:var(--muted)}
+  .zoo td,.zoo th{text-align:left;font-size:14.5px;padding:12px 14px}
+
+  /* Code */
+  pre{background:var(--code);color:#e2e8f0;border-radius:12px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:10px 0 14px;position:relative}
+  pre code{font-size:inherit}
+  .c{color:#7dd3c7}
+  .k2{color:#93c5fd}
+  .copy{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.08);color:#cbd5e1;border:1px solid rgba(255,255,255,.15);border-radius:7px;font:500 12px Inter,sans-serif;padding:5px 10px;cursor:pointer}
+  .copy:hover{background:rgba(255,255,255,.16)}
+
+  .limits{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:18px 22px}
+  .limits p{margin:0;color:#57452a}
+
+  footer{margin-top:64px;padding:28px 0 48px;border-top:1px solid var(--line);text-align:center;font-size:13.5px;color:var(--muted)}
+
+  @media (max-width:820px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .pipe{grid-template-columns:1fr}
+    .arrow{justify-content:center;transform:rotate(90deg);height:18px}
+    .findings,.io{grid-template-columns:1fr}
+    header.hero{padding-top:48px}
+    .affils span{white-space:normal}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Sequential medical image grounding</div>
+    <h1><span class="name">MedChain-R1</span>: Think Before You Locate</h1>
+    <p class="subtitle">Clinical Chain-of-Thought Supervision for Sequential Medical Image Grounding</p>
+
+    <div class="authors">
+      <span>Adinath Madhavrao Dukre<sup>1,2*</sup></span>
+      <span>Govinda Kolli<sup>1,2*</sup></span>
+      <span>Yifan Lu<sup>1</sup></span>
+      <span>Ziyun Zou<sup>1</sup></span>
+      <span>Azmine Toushik Wasi<sup>3</sup></span>
+      <span>Sara Atito<sup>3</sup></span>
+      <!-- TODO: affiliation 4 is blank in the arXiv v1 PDF; add Behzad Bozorgtabar's affiliation -->
+      <span>Behzad Bozorgtabar</span>
+      <span>Dwarikanath Mahapatra<sup>5</sup></span>
+      <span>Muhammad Awais<sup>3</sup></span>
+      <span>Imran Razzak<sup>1,2</sup></span>
+    </div>
+    <div class="affils">
+      <span><sup>1</sup>Mohamed bin Zayed University of Artificial Intelligence</span>
+      <span><sup>2</sup>Vitalverse</span>
+      <span><sup>3</sup>CVSSP, University of Surrey</span>
+      <span><sup>5</sup>Aarhus University</span>
+    </div>
+    <div class="note"><sup>*</sup>Equal contribution</div>
+
+    <div class="links">
+      <a class="btn" href="https://arxiv.org/pdf/2611.00041"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 1.5V8h4.5L14 3.5zM8 12h8v1.6H8V12zm0 3.4h8V17H8v-1.6z"/></svg>Paper</a>
+      <a class="btn" href="https://arxiv.org/abs/2611.00041"><svg viewBox="0 0 24 24"><path d="M4 4h16v2H4zm0 7h16v2H4zm0 7h10v2H4z"/></svg>arXiv</a>
+      <a class="btn" href="https://github.com/genmilab/MedChain-R1"><svg viewBox="0 0 24 24"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2c-3.2.7-3.880-1.37-3.88-1.37-.52-1.33-1.28-1.690-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>Code</a>
+      <a class="btn" href="https://huggingface.co/adidukrembzuai/MedChain-R1-9B"><span aria-hidden="true">🤗</span>Models</a>
+      <a class="btn" href="https://huggingface.co/datasets/adidukrembzuai/MedChain-R1-data"><span aria-hidden="true">🤗</span>MedChain Data</a>
+    </div>
+
+    <figure class="teaser">
+      <img src="static/overview.png" alt="MedChain-R1 overview: MedSG-Bench tasks, a registered-difference example, and benchmark results"
+           onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/genmilab/MedChain-R1/main/assets/overview.png'">
+      <figcaption style="text-align:left"><b>(a)</b> The eight MedSG-Bench tasks, grouped into image difference grounding (IDG) and image consistency grounding (ICG). <b>(b)</b> A registered-difference example: zero-shot Qwen3.5 and MedSeq-Grounder return imprecise boxes, whereas MedChain-R1 first identifies the new nodule and then localizes it. <b>(c)</b> MedSG-Bench mIoU and Acc@0.5 of MedSeq-Grounder (7B) and MedChain-R1 at 4B, 9B and 27B.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<main>
+  <section id="overview">
+    <div class="wrap narrow">
+      <h2>Overview</h2>
+      <div class="tldr"><p><b>TL;DR.</b> Sequential medical grounding models are usually trained on boxes alone, which tell a model where a target is but not why. MedChain-R1 is trained to write an image-grounded clinical rationale before it predicts the box.</p></div>
+      <p style="margin-top:18px">MedChain-R1 localizes a target across a sequence of medical images: a change between scans, or the same structure across slices, views or modalities. Given the images and a clinical question, the model first writes a rationale in <code>&lt;think&gt;…&lt;/think&gt;</code> and then returns one bounding box <code>&lt;answer&gt;(x1,y1),(x2,y2)&lt;/answer&gt;</code> in pixel coordinates.</p>
+      <p>The models are Qwen3.5 fine-tuned on <b>MedChain</b>, a corpus of box-conditioned rationales, with deliberative chain-of-thought supervision (dCoT-SFT), followed by GRPO with an IoU reward.</p>
+
+      <div class="stats">
+        <div class="stat"><div class="v">182,573</div><div class="k">MedChain rationales</div></div>
+        <div class="stat"><div class="v">8</div><div class="k">grounding tasks</div></div>
+        <div class="stat"><div class="v">10</div><div class="k">imaging modalities</div></div>
+        <div class="stat"><div class="v" style="font-size:24px;white-space:nowrap">4B · 9B · 27B</div><div class="k">model scales</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="method">
+    <div class="wrap">
+      <h2>Method</h2>
+      <div class="pipe" role="list" aria-label="MedChain-R1 pipeline">
+        <div class="node" role="listitem"><div class="step">Step 1</div><div class="t">Draft</div>A medical VLM drafts a pseudo chain-of-thought for each MedSG-188K example.</div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="node" role="listitem"><div class="step">Step 2</div><div class="t">Refine and filter</div>A multimodal refiner rewrites it as an image-grounded explanation; filtered outputs form MedChain.</div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="node" role="listitem"><div class="step">Step 3</div><div class="t">dCoT-SFT</div>Qwen3.5 is fine-tuned to reason in <code>&lt;think&gt;</code> and then answer with a box.</div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="node hl" role="listitem"><div class="step">Step 4</div><div class="t">GRPO</div>Reinforcement learning with an IoU reward on a held-out split of 32,000 examples.</div>
+      </div>
+
+      <div class="io">
+        <div>
+          <h3 style="margin-top:6px">Input</h3>
+<pre><code><span class="c"># a sequence of images and a clinical question</span>
+images   = [scan_1.png, scan_2.png]
+question = "Compare these two images carefully and give
+            me the coordinates of their difference."</code></pre>
+        </div>
+        <div>
+          <h3 style="margin-top:6px">Output</h3>
+<pre><code><span class="k2">&lt;think&gt;</span> image-grounded clinical rationale ... <span class="k2">&lt;/think&gt;</span>
+<span class="k2">&lt;answer&gt;</span>(x1,y1),(x2,y2)<span class="k2">&lt;/answer&gt;</span></code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="results">
+    <div class="wrap wide">
+      <h2>Results on MedSG-Bench</h2>
+      <p class="tbl-note" style="text-align:center">mIoU / Acc@0.5 (%) on all 9,630 test questions. Best value per column in bold.</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th class="model">Model</th><th>Size</th><th>RDG</th><th>NRDG</th><th>MV</th><th>OT</th><th>VCG</th><th>VPG</th><th>CMG</th><th>RG</th><th>Avg.</th></tr></thead>
+          <tbody>
+<tr><td class="model">Qwen2.5-VL</td><td>72B</td><td>4.37<span class="sep">/</span>2.60</td><td>3.46<span class="sep">/</span>0.80</td><td>7.22<span class="sep">/</span>2.78</td><td>13.11<span class="sep">/</span>7.70</td><td>10.33<span class="sep">/</span>3.50</td><td>26.45<span class="sep">/</span>6.30</td><td>16.32<span class="sep">/</span>7.00</td><td>20.19<span class="sep">/</span>14.10</td><td class="avg">13.35<span class="sep">/</span>6.12</td></tr>
+<tr><td class="model">InternVL3</td><td>78B</td><td>0.20<span class="sep">/</span>0.00</td><td>0.53<span class="sep">/</span>0.00</td><td>6.35<span class="sep">/</span>2.43</td><td>13.03<span class="sep">/</span>8.00</td><td>3.57<span class="sep">/</span>0.90</td><td>11.81<span class="sep">/</span>2.50</td><td>3.34<span class="sep">/</span>0.85</td><td>12.76<span class="sep">/</span>8.10</td><td class="avg">6.44<span class="sep">/</span>2.90</td></tr>
+<tr><td class="model">LLaVA-OneVision</td><td>72B</td><td>2.58<span class="sep">/</span>0.80</td><td>2.87<span class="sep">/</span>0.90</td><td>11.74<span class="sep">/</span>1.39</td><td>9.61<span class="sep">/</span>2.30</td><td>10.95<span class="sep">/</span>3.30</td><td>32.38<span class="sep">/</span>20.30</td><td>16.24<span class="sep">/</span>5.40</td><td>15.43<span class="sep">/</span>6.68</td><td class="avg">13.21<span class="sep">/</span>5.18</td></tr>
+<tr><td class="model">Migician</td><td>7B</td><td>15.26<span class="sep">/</span>7.80</td><td>14.49<span class="sep">/</span>6.10</td><td>18.16<span class="sep">/</span>7.84</td><td>21.38<span class="sep">/</span>14.90</td><td>14.23<span class="sep">/</span>7.20</td><td>28.87<span class="sep">/</span>13.70</td><td>21.41<span class="sep">/</span>12.15</td><td>25.30<span class="sep">/</span>18.02</td><td class="avg">20.29<span class="sep">/</span>11.39</td></tr>
+<tr><td class="model">Qwen3.5 (zero-shot)</td><td>27B</td><td>0.00<span class="sep">/</span>0.00</td><td>0.00<span class="sep">/</span>0.00</td><td>8.48<span class="sep">/</span>4.88</td><td>28.39<span class="sep">/</span>24.50</td><td>0.25<span class="sep">/</span>0.00</td><td>2.50<span class="sep">/</span>0.20</td><td>0.25<span class="sep">/</span>0.00</td><td>0.82<span class="sep">/</span>0.00</td><td class="avg">4.42<span class="sep">/</span>3.15</td></tr>
+<tr><td class="model">HuatuoGPT-Vision</td><td>34B</td><td>1.44<span class="sep">/</span>0.00</td><td>2.15<span class="sep">/</span>0.00</td><td>9.41<span class="sep">/</span>1.65</td><td>13.25<span class="sep">/</span>8.30</td><td>6.43<span class="sep">/</span>0.70</td><td>14.53<span class="sep">/</span>1.40</td><td>10.60<span class="sep">/</span>2.60</td><td>8.60<span class="sep">/</span>1.75</td><td class="avg">8.57<span class="sep">/</span>2.09</td></tr>
+<tr><td class="model">MedGemma</td><td>27B</td><td>0.01<span class="sep">/</span>0.00</td><td>0.06<span class="sep">/</span>0.00</td><td>5.29<span class="sep">/</span>2.26</td><td>22.26<span class="sep">/</span>16.10</td><td>2.27<span class="sep">/</span>0.00</td><td>3.11<span class="sep">/</span>0.30</td><td>2.92<span class="sep">/</span>0.35</td><td>5.35<span class="sep">/</span>0.61</td><td class="avg">4.94<span class="sep">/</span>2.14</td></tr>
+<tr><td class="model">MedGRPO-7B-RL</td><td>7B</td><td>0.09<span class="sep">/</span>0.00</td><td>0.06<span class="sep">/</span>0.00</td><td>3.68<span class="sep">/</span>1.48</td><td>17.63<span class="sep">/</span>15.00</td><td>4.57<span class="sep">/</span>0.40</td><td>18.44<span class="sep">/</span>1.20</td><td>0.78<span class="sep">/</span>0.15</td><td>9.31<span class="sep">/</span>3.37</td><td class="avg">6.27<span class="sep">/</span>2.45</td></tr>
+<tr><td class="model">MedSeq-Grounder</td><td>7B</td><td>83.29<span class="sep">/</span>93.20</td><td><b>83.72</b><span class="sep">/</span><b>94.10</b></td><td>55.03<span class="sep">/</span>60.19</td><td>62.10<span class="sep">/</span>67.20</td><td>74.11<span class="sep">/</span>82.60</td><td>85.25<span class="sep">/</span>98.80</td><td>78.77<span class="sep">/</span>82.75</td><td>60.43<span class="sep">/</span>65.59</td><td class="avg">72.55<span class="sep">/</span>79.71</td></tr>
+<tr class="ours first-ours"><td class="model"><span class="mc">MedChain-R1</span> (dCoT-SFT)</td><td>4B</td><td>82.86<span class="sep">/</span>93.30</td><td>81.30<span class="sep">/</span>91.20</td><td>54.01<span class="sep">/</span>58.97</td><td>64.77<span class="sep">/</span>71.00</td><td>70.64<span class="sep">/</span>78.80</td><td>90.21<span class="sep">/</span>99.70</td><td>83.39<span class="sep">/</span>87.00</td><td>69.67<span class="sep">/</span>79.28</td><td class="avg">74.96<span class="sep">/</span>82.37</td></tr>
+<tr class="ours"><td class="model"><span class="mc">MedChain-R1</span> (+GRPO)</td><td>4B</td><td>83.82<span class="sep">/</span><b>94.50</b></td><td>83.21<span class="sep">/</span>92.70</td><td>54.80<span class="sep">/</span>59.93</td><td>67.90<span class="sep">/</span>76.20</td><td>66.09<span class="sep">/</span>72.10</td><td>89.43<span class="sep">/</span>99.80</td><td>83.59<span class="sep">/</span>87.55</td><td>70.72<span class="sep">/</span>80.30</td><td class="avg">75.32<span class="sep">/</span>82.89</td></tr>
+<tr class="ours"><td class="model"><span class="mc">MedChain-R1</span> (dCoT-SFT)</td><td>9B</td><td>84.00<span class="sep">/</span>93.10</td><td>83.02<span class="sep">/</span>91.60</td><td>55.87<span class="sep">/</span>60.98</td><td>67.46<span class="sep">/</span>75.00</td><td>74.64<span class="sep">/</span>83.20</td><td>91.22<span class="sep">/</span><b>99.90</b></td><td>84.16<span class="sep">/</span>87.40</td><td>70.77<span class="sep">/</span>78.95</td><td class="avg">76.60<span class="sep">/</span>83.55</td></tr>
+<tr class="ours"><td class="model"><span class="mc">MedChain-R1</span> (+GRPO)</td><td>9B</td><td><b>84.16</b><span class="sep">/</span>93.20</td><td>83.12<span class="sep">/</span>91.40</td><td>56.98<span class="sep">/</span>62.02</td><td>67.65<span class="sep">/</span>74.90</td><td><b>74.80</b><span class="sep">/</span>82.80</td><td>91.22<span class="sep">/</span>99.80</td><td><b>84.82</b><span class="sep">/</span><b>88.25</b></td><td>70.53<span class="sep">/</span>79.22</td><td class="avg">76.90<span class="sep">/</span>83.82</td></tr>
+<tr class="ours"><td class="model"><span class="mc">MedChain-R1</span> (dCoT-SFT)</td><td>27B</td><td>81.87<span class="sep">/</span>93.00</td><td>80.97<span class="sep">/</span>91.60</td><td><b>60.14</b><span class="sep">/</span><b>66.72</b></td><td><b>69.53</b><span class="sep">/</span><b>78.30</b></td><td>74.64<span class="sep">/</span><b>83.30</b></td><td><b>91.87</b><span class="sep">/</span><b>99.90</b></td><td>84.24<span class="sep">/</span>88.15</td><td><b>72.51</b><span class="sep">/</span><b>81.98</b></td><td class="avg"><b>77.24</b><span class="sep">/</span><b>85.20</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tbl-note">RDG / NRDG: registered / non-registered difference grounding; MV: multi-view; OT: object tracking; VCG: concept; VPG: patch; CMG: cross-modal; RG: referring grounding.</p>
+
+      <h3 style="text-align:center;margin-top:40px">What we found</h3>
+      <div class="findings">
+        <div class="card"><div class="n">Finding 1</div><h4>Reasoning helps most where the target is a change</h4><p>The largest gains from rationale supervision are on difference grounding and object tracking, where the model has to compare images before it can localize.</p></div>
+        <div class="card"><div class="n">Finding 2</div><h4>The gains are not uniform</h4><p>On some appearance-matching tasks, rationale supervision lowers accuracy relative to answer-only training.</p></div>
+        <div class="card"><div class="n">Finding 3</div><h4>GRPO adds little on top</h4><p>After dCoT-SFT, GRPO with an IoU reward gives small, task-dependent changes rather than a broad improvement.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="models">
+    <div class="wrap narrow">
+      <h2>Models and Data</h2>
+      <div class="tbl-wrap zoo">
+        <table>
+          <thead><tr><th>Model</th><th>Base</th><th>MedSG-Bench mIoU / Acc@0.5</th><th>Weights</th></tr></thead>
+          <tbody>
+            <tr><td><b>MedChain-R1-9B</b></td><td>Qwen3.5-9B</td><td>77.54 / 84.87</td><td><a href="https://huggingface.co/adidukrembzuai/MedChain-R1-9B">🤗 Hugging Face</a></td></tr>
+            <tr><td><b>MedChain-R1-4B</b></td><td>Qwen3.5-4B</td><td>75.97 / 83.67</td><td><a href="https://huggingface.co/adidukrembzuai/MedChain-R1-4B">🤗 Hugging Face</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tbl-note">Released checkpoints are CoT-SFT + GRPO models evaluated with greedy decoding on all 9,630 test questions. They differ from the checkpoints behind the paper's GRPO rows; see each model card for its training stage.</p>
+      <p><a href="https://huggingface.co/datasets/adidukrembzuai/MedChain-R1-data"><b>MedChain-R1-data</b></a> (CC BY 4.0) contains the evaluation file, development sets, and the CoT-SFT (150,573 IDs) and GRPO (32,000 IDs) annotation files. Images come from the MedSG-Bench release.</p>
+    </div>
+  </section>
+
+  <section id="quickstart">
+    <div class="wrap narrow">
+      <h2>Quick Start</h2>
+<pre><button class="copy" data-copy>Copy</button><code>git clone https://github.com/genmilab/MedChain-R1.git
+cd MedChain-R1
+pip install -r requirements.txt
+
+python inference.py --model adidukrembzuai/MedChain-R1-9B \
+    --images scan_1.png scan_2.png \
+    --question "Compare these two images carefully and give me the coordinates of their difference."</code></pre>
+      <p>See the <a href="https://github.com/genmilab/MedChain-R1#evaluation-on-medsg-bench">repository</a> for multi-GPU evaluation on MedSG-Bench.</p>
+    </div>
+  </section>
+
+  <section id="limitations">
+    <div class="wrap narrow">
+      <h2>Limitations</h2>
+      <div class="limits"><p>Research code and models, not validated for diagnosis or clinical use. The training rationales were written with the annotated box in view, so the generated reasoning explains a predicted region and should not be read as a faithful record of the model's internal computation. Evaluation is limited to MedSG-Bench.</p></div>
+    </div>
+  </section>
+
+  <section id="bibtex">
+    <div class="wrap narrow">
+      <h2>BibTeX</h2>
+<pre><button class="copy" data-copy>Copy</button><code>@article{dukre2026think,
+  title   = {Think Before You Locate: Clinical Chain-of-Thought Supervision for Sequential Medical Image Grounding},
+  author  = {Dukre, Adinath Madhavrao and Kolli, Govinda and Lu, Yifan and Zou, Ziyun and Wasi, Azmine Toushik and
+             Atito, Sara and Bozorgtabar, Behzad and Mahapatra, Dwarikanath and Awais, Muhammad and Razzak, Imran},
+  journal = {arXiv preprint arXiv:2611.00041},
+  year    = {2026}
+}</code></pre>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Benchmark and source images from MedSG-Bench / MedSG-188K (CC BY 4.0). Models built on Qwen3.5 (Apache-2.0).
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var text = b.parentElement.querySelector('code').innerText;
+      var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); };
+      try { navigator.clipboard.writeText(text).then(done, done); } catch (e) { done(); }
+    });
+  });
+</script>
+</body>
+</html>
