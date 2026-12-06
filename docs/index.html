@@ -260,12 +260,13 @@ question = "Compare these two images carefully and give
         <table>
           <thead><tr><th>Model</th><th>Base</th><th>MedSG-Bench mIoU / Acc@0.5</th><th>Weights</th></tr></thead>
           <tbody>
+            <tr><td><b>MedChain-R1-27B</b></td><td>Qwen3.5-27B</td><td>77.24 / 85.20<sup>†</sup></td><td><a href="https://huggingface.co/adidukrembzuai/MedChain-R1-27B">🤗 Hugging Face</a></td></tr>
             <tr><td><b>MedChain-R1-9B</b></td><td>Qwen3.5-9B</td><td>77.54 / 84.87</td><td><a href="https://huggingface.co/adidukrembzuai/MedChain-R1-9B">🤗 Hugging Face</a></td></tr>
             <tr><td><b>MedChain-R1-4B</b></td><td>Qwen3.5-4B</td><td>75.97 / 83.67</td><td><a href="https://huggingface.co/adidukrembzuai/MedChain-R1-4B">🤗 Hugging Face</a></td></tr>
           </tbody>
         </table>
       </div>
-      <p class="tbl-note">Released checkpoints are CoT-SFT + GRPO models evaluated with greedy decoding on all 9,630 test questions. They differ from the checkpoints behind the paper's GRPO rows; see each model card for its training stage.</p>
+      <p class="tbl-note">The 9B and 4B checkpoints are CoT-SFT + GRPO models evaluated with greedy decoding on all 9,630 test questions; they differ from the checkpoints behind the paper's GRPO rows (see each model card for its training stage). <sup>†</sup>The 27B score is the dCoT-SFT result from Table 1 of the paper.</p>
       <p><a href="https://huggingface.co/datasets/adidukrembzuai/MedChain-R1-data"><b>MedChain-R1-data</b></a> (CC BY 4.0) contains the evaluation file, development sets, and the CoT-SFT (150,573 IDs) and GRPO (32,000 IDs) annotation files. Images come from the MedSG-Bench release.</p>
     </div>
   </section>
