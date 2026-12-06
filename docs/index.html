@@ -100,8 +100,6 @@
   .copy{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.08);color:#cbd5e1;border:1px solid rgba(255,255,255,.15);border-radius:7px;font:500 12px Inter,sans-serif;padding:5px 10px;cursor:pointer}
   .copy:hover{background:rgba(255,255,255,.16)}
 
-  .limits{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:18px 22px}
-  .limits p{margin:0;color:#57452a}
 
   footer{margin-top:64px;padding:28px 0 48px;border-top:1px solid var(--line);text-align:center;font-size:13.5px;color:var(--muted)}
 
@@ -298,13 +296,6 @@ python inference.py --model adidukrembzuai/MedChain-R1-9B \
     --images scan_1.png scan_2.png \
     --question "Compare these two images carefully and give me the coordinates of their difference."</code></pre>
       <p>See the <a href="https://github.com/genmilab/MedChain-R1#evaluation-on-medsg-bench">repository</a> for multi-GPU evaluation on MedSG-Bench.</p>
-    </div>
-  </section>
-
-  <section id="limitations">
-    <div class="wrap narrow">
-      <h2>Limitations</h2>
-      <div class="limits"><p>Research code and models, not validated for diagnosis or clinical use. The training rationales were written with the annotated box in view, so the generated reasoning explains a predicted region and should not be read as a faithful record of the model's internal computation. Evaluation is limited to MedSG-Bench.</p></div>
     </div>
   </section>
 
