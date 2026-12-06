@@ -123,6 +123,19 @@
     header.hero{padding-top:48px}
     .affils span{white-space:normal}
   }
+
+  .fig{margin:34px 0 6px}
+  .fig a{display:block}
+  .fig figcaption{text-align:left}
+  .fig.wide-fig img{border-radius:12px}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:22px 0 18px}
+  .tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 15px;font:500 14px Inter,sans-serif;color:var(--ink-2);cursor:pointer;transition:background .15s ease}
+  .tab:hover{background:var(--soft)}
+  .tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .case{display:none}
+  .case.active{display:block}
+  .case img{max-width:860px;margin:0 auto}
+  .hint{font-size:13px;color:var(--muted);text-align:center;margin-top:6px}
 </style>
 </head>
 <body>
@@ -200,6 +213,11 @@
         <div class="node hl" role="listitem"><div class="step">Step 4</div><div class="t">GRPO</div>Reinforcement learning with an IoU reward on a held-out split of 32,000 examples.</div>
       </div>
 
+      <figure class="fig">
+        <a href="static/pipeline.png" target="_blank" rel="noopener"><img src="static/pipeline.png" alt="MedChain construction pipeline" loading="lazy"></a>
+        <figcaption><b>MedChain construction.</b> For each training example (image sequence, clinical question and annotated box), a medical VLM (FlemingVL-38B) drafts a caption-like pseudo chain-of-thought. A multimodal refiner (Qwen3.5-397B-A17B) then re-examines the images, question and annotated box and writes a box-conditioned explanation with explicit cross-image reasoning. After quality filtering and deduplication, the MedChain pool is split into disjoint SFT and GRPO allocations.</figcaption>
+      </figure>
+
       <div class="io">
         <div>
           <h3 style="margin-top:6px">Input</h3>
@@ -250,6 +268,40 @@ question = "Compare these two images carefully and give
         <div class="card"><div class="n">Finding 2</div><h4>The gains are not uniform</h4><p>On some appearance-matching tasks, rationale supervision lowers accuracy relative to answer-only training.</p></div>
         <div class="card"><div class="n">Finding 3</div><h4>GRPO adds little on top</h4><p>After dCoT-SFT, GRPO with an IoU reward gives small, task-dependent changes rather than a broad improvement.</p></div>
       </div>
+
+      <figure class="fig">
+        <a href="static/grpo.png" target="_blank" rel="noopener"><img src="static/grpo.png" alt="Task-wise effect of GRPO after dCoT-SFT" loading="lazy" style="max-width:860px;margin:0 auto"></a>
+        <figcaption><b>Task-wise effect of GRPO after dCoT-SFT (4B, full test set).</b> Top: mIoU and Acc@0.5 of the fixed dCoT-SFT checkpoint and the GRPO checkpoint. Bottom: per-task differences. GRPO improves most localization-style tasks, object tracking in particular, but lowers concept grounding by 4.55 mIoU and 6.70 Acc@0.5.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="qualitative">
+    <div class="wrap">
+      <h2>Qualitative Results</h2>
+      <p style="text-align:center;max-width:760px;margin:0 auto 6px">Predictions of zero-shot Qwen3.5, MedSeq-Grounder and MedChain-R1 on MedSG-Bench test questions. MedChain-R1 first states what changed or what matches across the images in its rationale, then returns the box.</p>
+      <figure class="fig">
+        <a href="static/qualitative.png" target="_blank" rel="noopener"><img src="static/qualitative.png" alt="Qualitative results of MedChain-R1" loading="lazy" style="max-width:900px;margin:0 auto"></a>
+      </figure>
+
+      <h3 style="text-align:center;margin-top:44px">Case studies across tasks and modalities</h3>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-case="c1" role="tab">Registered diff · CT</button>
+        <button class="tab" data-case="c2" role="tab">Non-registered diff · CT</button>
+        <button class="tab" data-case="c3" role="tab">Multi-view · Mammography</button>
+        <button class="tab" data-case="c4" role="tab">Object tracking · Abdominal CT</button>
+        <button class="tab" data-case="c5" role="tab">Concept · Laryngoscopy</button>
+        <button class="tab" data-case="c6" role="tab">Cross-modal · Brain MRI</button>
+        <button class="tab" data-case="c7" role="tab">Patch · Dermoscopy</button>
+      </div>
+      <figure class="fig case active" id="c1"><a href="static/case_registered_ct.png" target="_blank" rel="noopener"><img src="static/case_registered_ct.png" alt="Case study: registered difference grounding on CT" loading="lazy"></a><figcaption style="text-align:center">Registered difference grounding on chest CT.</figcaption></figure>
+      <figure class="fig case" id="c2"><a href="static/case_nonregistered_ct.png" target="_blank" rel="noopener"><img src="static/case_nonregistered_ct.png" alt="Case study: non-registered difference grounding on CT" loading="lazy"></a><figcaption style="text-align:center">Non-registered difference grounding on chest CT.</figcaption></figure>
+      <figure class="fig case" id="c3"><a href="static/case_multiview_mammo.png" target="_blank" rel="noopener"><img src="static/case_multiview_mammo.png" alt="Case study: multi-view grounding on mammography" loading="lazy"></a><figcaption style="text-align:center">Multi-view grounding on mammography.</figcaption></figure>
+      <figure class="fig case" id="c4"><a href="static/case_tracking_ct.png" target="_blank" rel="noopener"><img src="static/case_tracking_ct.png" alt="Case study: object tracking on abdominal CT" loading="lazy"></a><figcaption style="text-align:center">Object tracking across a sequence of abdominal CT slices.</figcaption></figure>
+      <figure class="fig case" id="c5"><a href="static/case_concept_laryngoscopy.png" target="_blank" rel="noopener"><img src="static/case_concept_laryngoscopy.png" alt="Case study: concept grounding on laryngoscopy" loading="lazy"></a><figcaption style="text-align:center">Concept grounding on laryngoscopy.</figcaption></figure>
+      <figure class="fig case" id="c6"><a href="static/case_crossmodal_mri.png" target="_blank" rel="noopener"><img src="static/case_crossmodal_mri.png" alt="Case study: cross-modal grounding on brain MRI" loading="lazy"></a><figcaption style="text-align:center">Cross-modal grounding on brain MRI (T1 to T1ce).</figcaption></figure>
+      <figure class="fig case" id="c7"><a href="static/case_patch_dermoscopy.png" target="_blank" rel="noopener"><img src="static/case_patch_dermoscopy.png" alt="Case study: patch grounding on dermoscopy" loading="lazy"></a><figcaption style="text-align:center">Patch grounding on dermoscopy.</figcaption></figure>
+      <p class="hint">Click any figure to open it at full resolution. More case studies are in the appendix of the <a href="https://arxiv.org/abs/2611.00041">paper</a>.</p>
     </div>
   </section>
 
@@ -313,6 +365,14 @@ python inference.py --model adidukrembzuai/MedChain-R1-9B \
 </footer>
 
 <script>
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('active'); });
+      document.querySelectorAll('.case').forEach(function (x) { x.classList.remove('active'); });
+      t.classList.add('active');
+      document.getElementById(t.dataset.case).classList.add('active');
+    });
+  });
   document.querySelectorAll('[data-copy]').forEach(function (b) {
     b.addEventListener('click', function () {
       var text = b.parentElement.querySelector('code').innerText;
