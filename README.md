@@ -22,7 +22,7 @@ Adinath Madhavrao Dukre<sup>\*</sup>, Govinda Kolli<sup>\*</sup>, Yifan Lu, Ziyu
 
 ## News
 
-- **[2026-12]** MedChain-R1-4B and MedChain-R1-9B checkpoints, the MedChain annotations, and the inference and evaluation pipeline are released.
+- **[2026-12]** MedChain-R1-4B, MedChain-R1-9B and MedChain-R1-27B checkpoints, the MedChain annotations, and the inference and evaluation pipeline are released.
 - **[2026-11]** Paper released on [arXiv](https://arxiv.org/abs/2611.00041).
 
 ## Overview
@@ -34,7 +34,7 @@ The models are Qwen3.5 fine-tuned on **MedChain**, 182,573 box-conditioned ratio
 ## Release Plan
 
 - [x] Paper on arXiv
-- [x] MedChain-R1-4B and MedChain-R1-9B checkpoints
+- [x] MedChain-R1-4B, MedChain-R1-9B and MedChain-R1-27B checkpoints
 - [x] MedChain annotations (CoT-SFT and GRPO splits)
 - [x] Inference and MedSG-Bench evaluation
 - [ ] Training pipeline (rationale generation, dCoT-SFT, GRPO)
@@ -43,10 +43,11 @@ The models are Qwen3.5 fine-tuned on **MedChain**, 182,573 box-conditioned ratio
 
 | Model | Base | MedSG-Bench mIoU / Acc@0.5 | Weights |
 | :-- | :-- | :-: | :-- |
+| MedChain-R1-27B | Qwen3.5-27B | 77.24 / 85.20<sup>†</sup> | [🤗 adidukrembzuai/MedChain-R1-27B](https://huggingface.co/adidukrembzuai/MedChain-R1-27B) |
 | MedChain-R1-9B | Qwen3.5-9B | 77.54 / 84.87 | [🤗 adidukrembzuai/MedChain-R1-9B](https://huggingface.co/adidukrembzuai/MedChain-R1-9B) |
 | MedChain-R1-4B | Qwen3.5-4B | 75.97 / 83.67 | [🤗 adidukrembzuai/MedChain-R1-4B](https://huggingface.co/adidukrembzuai/MedChain-R1-4B) |
 
-Scores of the released checkpoints on all 9,630 MedSG-Bench test questions, measured with `evaluate.py` (greedy decoding, bf16, batch size 1, 1,200 new tokens). Both are CoT-SFT + GRPO checkpoints and differ from the checkpoints behind the paper's GRPO rows; the model cards give the training stage of each.
+Scores of the released checkpoints on all 9,630 MedSG-Bench test questions, measured with `evaluate.py` (greedy decoding, bf16, batch size 1, 1,200 new tokens). The 9B and 4B checkpoints are CoT-SFT + GRPO models and differ from the checkpoints behind the paper's GRPO rows; the model cards give the training stage of each. <sup>†</sup>The 27B score is the dCoT-SFT result from Table 1 of the paper.
 
 ## Installation
 
