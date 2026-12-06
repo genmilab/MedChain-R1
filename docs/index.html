@@ -66,17 +66,7 @@
   .stat .v{font-size:28px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
   .stat .k{font-size:13.5px;color:var(--muted);margin-top:2px}
 
-  /* Pipeline */
-  .pipe{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:stretch;gap:10px;margin:26px 0 10px}
-  .node{border:1px solid var(--line);border-radius:12px;padding:16px 14px;background:#fff;font-size:14.5px;color:var(--ink-2)}
-  .node .t{font-weight:600;color:var(--ink);font-size:15px;margin-bottom:4px}
-  .node .step{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);margin-bottom:6px}
-  .node.hl{background:var(--accent-soft);border-color:#b7dfda}
-  .arrow{display:flex;align-items:center;color:#9ca3af;font-size:20px}
-  .io{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:22px}
-  .io>div{min-width:0}
   .wide{max-width:1180px}
-  .io pre{margin:0}
 
   /* Findings */
   .findings{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
@@ -117,9 +107,7 @@
 
   @media (max-width:820px){
     .stats{grid-template-columns:repeat(2,1fr)}
-    .pipe{grid-template-columns:1fr}
-    .arrow{justify-content:center;transform:rotate(90deg);height:18px}
-    .findings,.io{grid-template-columns:1fr}
+    .findings{grid-template-columns:1fr}
     header.hero{padding-top:48px}
     .affils span{white-space:normal}
   }
@@ -203,35 +191,11 @@
   <section id="method">
     <div class="wrap">
       <h2>Method</h2>
-      <div class="pipe" role="list" aria-label="MedChain-R1 pipeline">
-        <div class="node" role="listitem"><div class="step">Step 1</div><div class="t">Draft</div>A medical VLM drafts a pseudo chain-of-thought for each MedSG-188K example.</div>
-        <div class="arrow" aria-hidden="true">→</div>
-        <div class="node" role="listitem"><div class="step">Step 2</div><div class="t">Refine and filter</div>A multimodal refiner rewrites it as an image-grounded explanation; filtered outputs form MedChain.</div>
-        <div class="arrow" aria-hidden="true">→</div>
-        <div class="node" role="listitem"><div class="step">Step 3</div><div class="t">dCoT-SFT</div>Qwen3.5 is fine-tuned to reason in <code>&lt;think&gt;</code> and then answer with a box.</div>
-        <div class="arrow" aria-hidden="true">→</div>
-        <div class="node hl" role="listitem"><div class="step">Step 4</div><div class="t">GRPO</div>Reinforcement learning with an IoU reward on a held-out split of 32,000 examples.</div>
-      </div>
-
       <figure class="fig">
         <a href="static/pipeline.png" target="_blank" rel="noopener"><img src="static/pipeline.png" alt="MedChain construction pipeline" loading="lazy"></a>
         <figcaption><b>MedChain construction.</b> For each training example (image sequence, clinical question and annotated box), a medical VLM (FlemingVL-38B) drafts a caption-like pseudo chain-of-thought. A multimodal refiner (Qwen3.5-397B-A17B) then re-examines the images, question and annotated box and writes a box-conditioned explanation with explicit cross-image reasoning. After quality filtering and deduplication, the MedChain pool is split into disjoint SFT and GRPO allocations.</figcaption>
       </figure>
 
-      <div class="io">
-        <div>
-          <h3 style="margin-top:6px">Input</h3>
-<pre><code><span class="c"># a sequence of images and a clinical question</span>
-images   = [scan_1.png, scan_2.png]
-question = "Compare these two images carefully and give
-            me the coordinates of their difference."</code></pre>
-        </div>
-        <div>
-          <h3 style="margin-top:6px">Output</h3>
-<pre><code><span class="k2">&lt;think&gt;</span> image-grounded clinical rationale ... <span class="k2">&lt;/think&gt;</span>
-<span class="k2">&lt;answer&gt;</span>(x1,y1),(x2,y2)<span class="k2">&lt;/answer&gt;</span></code></pre>
-        </div>
-      </div>
     </div>
   </section>
 
