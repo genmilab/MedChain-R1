@@ -8,6 +8,8 @@ Adinath Madhavrao Dukre<sup>\*</sup>, Govinda Kolli<sup>\*</sup>, Yifan Lu, Ziyu
 
 <sup>\*</sup>Equal contribution
 
+This repository contains the official PyTorch implementation of MedChain-R1, including inference and MedSG-Bench evaluation code and links to the released checkpoints and annotations.
+
 [![arXiv](https://img.shields.io/badge/arXiv-2611.00041-b31b1b.svg)](https://arxiv.org/abs/2611.00041)
 [![Project Page](https://img.shields.io/badge/Project-Page-1f6feb.svg)](https://genmilab.github.io/MedChain-R1/)
 [![Models](https://img.shields.io/badge/%F0%9F%A4%97%20Models-MedChain--R1-ffc107.svg)](https://huggingface.co/adidukrembzuai/MedChain-R1-9B)
